@@ -15,8 +15,15 @@
 <body>
 <main id="app" aria-live="polite"></main>
 <div id="lb" class="lb" hidden>
-  <button class="lb-x" type="button">Cerrar</button>
-  <div class="lb-scroll"><img alt=""></div>
+  <div class="lb-stage"><img alt=""></div>
+  <button class="lb-btn lb-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-btn lb-next" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="lb-tools">
+    <button class="lb-btn" type="button" data-z="-1" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <span class="lb-n"></span>
+    <button class="lb-btn" type="button" data-z="1" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
 </div>
 <div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
