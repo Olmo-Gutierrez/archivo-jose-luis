@@ -265,8 +265,10 @@
       mv.setAttribute('environment-image', 'neutral');
       // las máscaras están huecas por detrás: no se deja girar hasta verlas por dentro
       var hueca = o.col === 'mascaras';
-      var TH = hueca ? 70 : 1000, TS = hueca ? 38 : 1000;  // límite duro / límite suave (muelle)
-      var PH = [45, 112], PS = [62, 98];
+      // se gira libremente hasta verla de lado (85°); si se fuerza hacia la parte de atrás
+      // cede un poco más (hasta 105°) y al soltar vuelve a 85° como un muelle
+      var TH = hueca ? 105 : 1000, TS = hueca ? 85 : 1000;
+      var PH = [20, 112], PS = [20, 112];
       mv.setAttribute('camera-orbit', '0deg 82deg 118%');
       mv.setAttribute('min-camera-orbit', (hueca ? -TH + 'deg' : 'auto') + ' ' + PH[0] + 'deg auto');
       mv.setAttribute('max-camera-orbit', (hueca ? TH + 'deg' : 'auto') + ' ' + PH[1] + 'deg auto');
