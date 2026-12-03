@@ -42,8 +42,7 @@
   var isAndroid = /android/i.test(navigator.userAgent);
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>';
   var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>';
-  var PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  var NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var GIRO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5A8 8 0 0 1 19 8M19.5 14.5A8 8 0 0 1 5 16M19 3.5V8h-4.5M5 20.5V16h4.5"/></svg>';
   var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>';
 
   // Alto real de la pantalla (en iPhone 100vh incluye las barras de Safari)
@@ -137,19 +136,18 @@
     }).join('');
     var ticks = o.fotos.length > 1 ? o.fotos.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') : '';
 
-    var acts = '';
-    if (o.modelo && hasWebGL()) acts += '<button class="b p" type="button" data-act="3d">Girar en 3D</button>';
+    // 3D: un botón sobre la foto; "Ver en mi pared" solo aparece dentro del 3D
+    var tools = '';
+    if (o.modelo && hasWebGL()) tools += '<button class="pill p" type="button" data-act="3d">' + GIRO + '<span>Girar en 3D</span></button>';
     if (o.modelo && o.usdz && isIOSQuickLook) {
-      acts += '<a class="b" rel="ar" href="' + o.usdz + '#allowsContentScaling=0"><img src="firma.svg" alt="">Ver en mi pared</a>';
+      tools += '<a class="pill ar" hidden rel="ar" href="' + o.usdz + '#allowsContentScaling=0"><img src="firma.svg" alt="">Ver en mi pared</a>';
     } else if (o.modelo && isAndroid) {
       var glb = new URL(o.ar || o.modelo, location.href).href;
-      var back = location.href;
-      acts += '<a class="b" href="intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(glb) +
+      tools += '<a class="pill ar" hidden href="intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(glb) +
         '&mode=ar_preferred&title=' + encodeURIComponent(o.titulo) +
         '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=' +
-        encodeURIComponent(back) + ';end;">Ver en mi pared</a>';
+        encodeURIComponent(location.href) + ';end;">Ver en mi pared</a>';
     }
-    acts += '<button class="b share" type="button" data-act="share" aria-label="Enviar">' + SHARE + '<span>Enviar</span></button>';
 
     var lams = '';
     if (o.laminas.length) {
@@ -160,20 +158,20 @@
     }
 
     var pn = '<nav class="pn">' +
-      (prev ? '<a class="prev" href="#/o/' + prev + '">' + mini(DATA.obras[prev]) + '<span>Anterior</span></a>' : '') +
-      (next ? '<a class="next" href="#/o/' + next + '">' + mini(DATA.obras[next]) + '<span>Siguiente</span></a>' : '') +
+      (prev ? '<a class="prev" href="#/o/' + prev + '">' + mini(DATA.obras[prev]) + '<span>Anterior</span></a>' : '<span></span>') +
+      '<button class="share" type="button" data-act="share" aria-label="Enviar">' + SHARE + '</button>' +
+      (next ? '<a class="next" href="#/o/' + next + '">' + mini(DATA.obras[next]) + '<span>Siguiente</span></a>' : '<span></span>') +
       '</nav>';
 
     var html = '<div class="view"><div class="top">' +
       '<nav class="bar"><button class="back" type="button" data-act="back" aria-label="Volver">' + ARROW + '</button>' +
-      '<a class="cname" href="#/c/' + c.id + '">' + esc(c.nombre) + '</a>' +
-      '<span class="pv"><a class="back' + (prev ? '' : ' off') + '" href="#/o/' + (prev || o.n) + '" aria-label="Obra anterior">' + PREV + '</a>' +
-      '<a class="back' + (next ? '' : ' off') + '" href="#/o/' + (next || o.n) + '" aria-label="Obra siguiente">' + NEXT + '</a></span></nav>' +
-      '<div class="photos"><div class="stage">' + slides + '</div>' + (ticks ? '<div class="ticks">' + ticks + '</div>' : '') +
+      '<a href="#/c/' + c.id + '">' + esc(c.nombre) + '</a></nav>' +
+      '<div class="photos"><div class="stage">' + slides + '</div></div>' +
+      '<div class="tools">' + (tools || '<span class="sp"></span>') + '<div class="ticks">' + ticks + '</div>' +
       '<button class="ampliar" type="button" data-act="zoom" aria-label="Ampliar foto">' + LUPA + '</button></div>' +
       '<div class="label"><div class="no">OBRA ' + pad3(o.n) + '</div><h1>' + esc(o.titulo) + '</h1>' +
       (o.medidas ? '<div class="dim">' + esc(o.medidas) + '</div>' : '') + '</div>' +
-      '<div class="acts' + ((acts.match(/class="b/g) || []).length > 2 ? ' n3' : '') + '">' + acts + '</div></div>' + lams + pn + '</div>';
+      pn + '</div>' + lams + '</div>';
     var node = el(html);
 
     var stage = node.querySelector('.stage');
@@ -245,14 +243,15 @@
   function toggle3D(node, o, btn) {
     var photos = node.querySelector('.photos');
     var v = node.querySelector('.viewer');
-    if (v) {
-      v.remove(); photos.hidden = false; btn.textContent = 'Girar en 3D';
-      return;
-    }
+    var ar = node.querySelector('.pill.ar'), extra = node.querySelectorAll('.tools .ticks, .tools .ampliar');
+    var on = !v;
+    photos.hidden = on;
+    if (ar) ar.hidden = !on;
+    extra.forEach(function (x) { x.style.visibility = on ? 'hidden' : ''; });
+    btn.querySelector('span').textContent = on ? 'Ver fotos' : 'Girar en 3D';
+    if (!on) { v.remove(); return; }
     v = el('<div class="viewer"><div class="loading">Cargando la pieza…</div></div>');
-    photos.hidden = true;
     photos.parentNode.insertBefore(v, photos);
-    btn.textContent = 'Ver fotos';
     loadMV().then(function () {
       var mv = document.createElement('model-viewer');
       mv.setAttribute('src', o.modelo);
