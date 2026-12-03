@@ -388,10 +388,10 @@
       mv.setAttribute('environment-image', 'neutral');
       // las máscaras están huecas por detrás: no se deja girar hasta verlas por dentro
       var hueca = o.col === 'mascaras';
-      // se gira libremente hasta verla de lado (85°); si se fuerza hacia la parte de atrás
-      // cede un poco más (hasta 105°) y al soltar vuelve a 85° como un muelle
-      var TH = hueca ? 105 : 1000, TS = hueca ? 85 : 1000;
-      var PH = [20, 112], PS = [20, 112];
+      // se gira libremente hasta 50°; si se fuerza hacia los lados cede hasta 65°
+      // y al soltar vuelve a 50° como un muelle (más allá la pieza se ve hueca)
+      var TH = hueca ? 65 : 1000, TS = hueca ? 50 : 1000;
+      var PH = hueca ? [40, 100] : [20, 112], PS = PH;
       mv.setAttribute('camera-orbit', '0deg 82deg 118%');
       mv.setAttribute('min-camera-orbit', (hueca ? -TH + 'deg' : 'auto') + ' ' + PH[0] + 'deg auto');
       mv.setAttribute('max-camera-orbit', (hueca ? TH + 'deg' : 'auto') + ' ' + PH[1] + 'deg auto');
@@ -418,6 +418,8 @@
       mv.addEventListener('load', function () {
         if (SHOT) console.log('MODELO CARGADO ' + o.modelo);
         var l = v.querySelector('.loading'); if (l) l.remove();
+        // caras por las dos partes: en los bordes no se ve a través de la pieza
+        try { mv.model.materials.forEach(function (m) { m.setDoubleSided(true); }); } catch (err) {}
         var h = el('<div class="hint">Arrastra para girarla · pellizca para acercar</div>');
         v.appendChild(h);
         setTimeout(function () { h.style.opacity = 0; }, 3500);
