@@ -197,6 +197,27 @@
       upgrade(i); upgrade(i + 1);
     }, { passive: true });
     var fotosLB = o.fotos.map(function (f) { return { m: f.m, l: f.l }; });
+    // pellizcar sobre la foto: se abre el visor y el mismo gesto sigue ampliando
+    // (si no, Safari amplía la página entera)
+    var tp = null;
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length >= 2 && !tp) {
+        e.preventDefault();
+        openLightbox(fotosLB, current());
+        tp = pinchStart(e.touches);
+      }
+    }, { passive: false });
+    stage.addEventListener('touchmove', function (e) {
+      if (!tp) return;
+      e.preventDefault();
+      if (e.touches.length >= 2) pinchMove(tp, e.touches);
+    }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(function (t) {
+      stage.addEventListener(t, function (e) { if (tp && e.touches.length < 2) { tp = null; pinchEnd(); } });
+    });
+    ['gesturestart', 'gesturechange'].forEach(function (t) {
+      stage.addEventListener(t, function (e) { e.preventDefault(); });
+    });
     node.addEventListener('click', function (e) {
       var t = e.target.closest('[data-i], [data-lam], [data-act]');
       if (!t) return;
@@ -367,6 +388,21 @@
     if (lb.hidden) return;
     lb.hidden = true; document.body.style.overflow = ''; lbImg.removeAttribute('src'); lbTok++;
   }
+
+  // pellizco que empieza fuera del visor (sobre la foto de la ficha)
+  function mid(t) { return rel({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }); }
+  function pinchStart(t) {
+    var m = mid(t);
+    return { d0: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1, s0: Z.s,
+             px: (m.x - Z.x) / Z.s, py: (m.y - Z.y) / Z.s };
+  }
+  function pinchMove(p, t) {
+    var m = mid(t), d = Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    Z.s = Math.max(.85, Math.min(MAXS * 1.15, p.s0 * d / p.d0));
+    Z.x = m.x - p.px * Z.s; Z.y = m.y - p.py * Z.s;
+    apply(false);
+  }
+  function pinchEnd() { if (Z.s < 1.05) resetZ(true); else zoomTo(Z.s, 0, 0, true); }
 
   var pts = new Map(), g = null, lastTap = { t: 0, x: 0, y: 0 };
   function startGesture() {
