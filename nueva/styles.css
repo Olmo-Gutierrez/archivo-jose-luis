@@ -98,22 +98,29 @@ img { -webkit-user-drag: none; }
   height: 100%; padding: 10px var(--side) 26px;
 }
 .slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; transform-origin: 50% 50%; will-change: transform; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.stage.zoomed { overflow: hidden; touch-action: none; }
+.stage.zoomed {
+  overflow: hidden; touch-action: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
 .stage.zoomed img { cursor: grab; }
 .slide.pic img { box-shadow: 1px 3px 5px rgba(60, 40, 20, .24), 4px 10px 16px rgba(60, 40, 20, .16); }
 .ticks { display: flex; justify-content: center; gap: 6px; height: 8px; align-items: center; flex: none; }
-.tools { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 calc(var(--side) - 4px); }
+.tools {
+  flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  min-height: 48px; padding: 0 calc(var(--side) - 4px);
+}
+.tools .tl { display: flex; gap: 8px; justify-self: start; }
+.tools .ampliar { justify-self: end; }
 .ticks i { width: 14px; height: 2px; background: var(--rule); transition: background .2s, width .2s; }
 .ticks i.on { background: var(--ink); width: 20px; }
-.tools .ticks { flex: 1; }
-.tools .sp { flex: none; width: 44px; }
 .tools .ticks i { width: 11px; }
 .tools .ticks i.on { width: 18px; }
 .pill {
   flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 15px;
   border: 1px solid var(--ink); border-radius: 22px; font-size: 15px; white-space: nowrap; background: var(--card);
 }
-.pill.p { background: var(--ink); color: var(--paper); }
+.pill.p { background: var(--ink); color: var(--paper); min-width: 64px; justify-content: center; font-size: 16px; letter-spacing: .02em; }
 .pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pill img { width: 1px; height: 1px; opacity: 0; position: absolute; }
 .ampliar {

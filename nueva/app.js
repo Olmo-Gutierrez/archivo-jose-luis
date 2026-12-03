@@ -140,7 +140,7 @@
 
     // 3D: un botón sobre la foto; "Ver en mi pared" solo aparece dentro del 3D
     var tools = '';
-    if (o.modelo && hasWebGL()) tools += '<button class="pill p" type="button" data-act="3d">' + GIRO + '<span>Girar en 3D</span></button>';
+    if (o.modelo && hasWebGL()) tools += '<button class="pill p" type="button" data-act="3d" aria-label="Ver la pieza en 3D"><span>3D</span></button>';
     if (o.modelo && o.usdz && isIOSQuickLook) {
       tools += '<a class="pill ar" hidden rel="ar" href="' + o.usdz + '#allowsContentScaling=0"><img src="firma.svg" alt="">Ver en mi pared</a>';
     } else if (o.modelo && isAndroid) {
@@ -168,7 +168,7 @@
       '<nav class="bar"><button class="back" type="button" data-act="back" aria-label="Volver">' + ARROW + '</button>' +
       '<a href="#/c/' + c.id + '">' + esc(c.nombre) + '</a></nav>' +
       '<div class="photos"><div class="stage">' + slides + '</div></div>' +
-      '<div class="tools">' + (tools || '<span class="sp"></span>') + '<div class="ticks">' + ticks + '</div>' +
+      '<div class="tools"><div class="tl">' + tools + '</div><div class="ticks">' + ticks + '</div>' +
       '<button class="ampliar" type="button" data-act="zoom" aria-label="Ampliar foto">' + LUPA + '</button></div>' +
       '<div class="label"><div class="no">OBRA ' + pad3(o.n) + '</div><h1>' + esc(o.titulo) + '</h1>' +
       (o.medidas ? '<div class="dim">' + esc(o.medidas) + '</div>' : '') + '</div>' +
@@ -371,7 +371,8 @@
     photos.hidden = on;
     if (ar) ar.hidden = !on;
     extra.forEach(function (x) { x.style.visibility = on ? 'hidden' : ''; });
-    btn.innerHTML = on ? FOTO + '<span>Ver fotos</span>' : GIRO + '<span>Girar en 3D</span>';
+    btn.innerHTML = on ? '<span>Fotos</span>' : '<span>3D</span>';
+    btn.setAttribute('aria-label', on ? 'Volver a las fotos' : 'Ver la pieza en 3D');
     if (!on) { v.remove(); return; }
     v = el('<div class="viewer"><div class="loading">Cargando la pieza…</div></div>');
     photos.parentNode.insertBefore(v, photos);
