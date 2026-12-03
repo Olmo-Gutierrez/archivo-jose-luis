@@ -42,6 +42,8 @@
   var isAndroid = /android/i.test(navigator.userAgent);
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>';
   var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>';
+  var PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>';
 
   // Alto real de la pantalla (en iPhone 100vh incluye las barras de Safari)
@@ -66,7 +68,7 @@
   }
   function piece(o, area, maxH, maxW, extraClass) {
     var f = o.fotos[0];
-    var a = area * (f.cut ? 1 : 1.25);
+    var a = area * (f.cut ? 1.3 : 1.25);  // los recortes llevan margen para la sombra
     var d = dims(f, a, maxH, maxW);
     return '<a class="it ' + (f.cut ? 'cut' : 'pic') + ' ' + (extraClass || '') + '" href="#/o/' + o.n + '">' +
       '<img class="fade" loading="lazy" decoding="async" src="' + f.s + '" width="' + d.w + '" height="' + d.h +
@@ -164,7 +166,9 @@
 
     var html = '<div class="view"><div class="top">' +
       '<nav class="bar"><button class="back" type="button" data-act="back" aria-label="Volver">' + ARROW + '</button>' +
-      '<a href="#/c/' + c.id + '">' + esc(c.nombre) + '</a></nav>' +
+      '<a class="cname" href="#/c/' + c.id + '">' + esc(c.nombre) + '</a>' +
+      '<span class="pv"><a class="back' + (prev ? '' : ' off') + '" href="#/o/' + (prev || o.n) + '" aria-label="Obra anterior">' + PREV + '</a>' +
+      '<a class="back' + (next ? '' : ' off') + '" href="#/o/' + (next || o.n) + '" aria-label="Obra siguiente">' + NEXT + '</a></span></nav>' +
       '<div class="photos"><div class="stage">' + slides + '</div>' + (ticks ? '<div class="ticks">' + ticks + '</div>' : '') +
       '<button class="ampliar" type="button" data-act="zoom" aria-label="Ampliar foto">' + LUPA + '</button></div>' +
       '<div class="label"><div class="no">OBRA ' + pad3(o.n) + '</div><h1>' + esc(o.titulo) + '</h1>' +
@@ -254,15 +258,38 @@
       mv.setAttribute('src', o.modelo);
       mv.setAttribute('alt', o.titulo + ' en 3D');
       mv.setAttribute('camera-controls', '');
-      mv.setAttribute('touch-action', 'pan-y');
+      mv.setAttribute('touch-action', 'none');
       mv.setAttribute('interaction-prompt', 'none');
       mv.setAttribute('shadow-intensity', '0.9');
       mv.setAttribute('shadow-softness', '0.8');
       mv.setAttribute('exposure', '1.05');
       mv.setAttribute('environment-image', 'neutral');
-      mv.setAttribute('camera-orbit', '0deg 82deg auto');
-      mv.setAttribute('min-camera-orbit', 'auto 20deg auto');
-      mv.setAttribute('max-camera-orbit', 'auto 160deg auto');
+      // las máscaras están huecas por detrás: no se deja girar hasta verlas por dentro
+      var hueca = o.col === 'mascaras';
+      var TH = hueca ? 70 : 1000, TS = hueca ? 38 : 1000;  // límite duro / límite suave (muelle)
+      var PH = [45, 112], PS = [62, 98];
+      mv.setAttribute('camera-orbit', '0deg 82deg 118%');
+      mv.setAttribute('min-camera-orbit', (hueca ? -TH + 'deg' : 'auto') + ' ' + PH[0] + 'deg auto');
+      mv.setAttribute('max-camera-orbit', (hueca ? TH + 'deg' : 'auto') + ' ' + PH[1] + 'deg auto');
+      mv.setAttribute('interpolation-decay', '90');
+      // al soltar, si se ha pasado del límite suave vuelve como un muelle
+      var down = 0, springT = 0;
+      function spring() {
+        if (down) return;
+        var c = mv.getCameraOrbit();
+        var th = c.theta * 180 / Math.PI, ph = c.phi * 180 / Math.PI;
+        var th2 = Math.max(-TS, Math.min(TS, th)), ph2 = Math.max(PS[0], Math.min(PS[1], ph));
+        if (Math.abs(th2 - th) > .5 || Math.abs(ph2 - ph) > .5) {
+          mv.cameraOrbit = th2.toFixed(1) + 'deg ' + ph2.toFixed(1) + 'deg ' + c.radius + 'm';
+        }
+      }
+      mv.addEventListener('pointerdown', function () { down++; clearTimeout(springT); });
+      ['pointerup', 'pointercancel'].forEach(function (t) {
+        mv.addEventListener(t, function () { down = Math.max(0, down - 1); clearTimeout(springT); springT = setTimeout(spring, 120); });
+      });
+      mv.addEventListener('camera-change', function (e) {
+        if (e.detail && e.detail.source === 'user-interaction' && !down) { clearTimeout(springT); springT = setTimeout(spring, 150); }
+      });
       mv.innerHTML = '<div slot="progress-bar" style="display:none"></div>';
       mv.addEventListener('load', function () {
         if (SHOT) console.log('MODELO CARGADO ' + o.modelo);
