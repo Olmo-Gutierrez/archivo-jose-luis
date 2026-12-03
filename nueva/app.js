@@ -140,7 +140,7 @@
 
     // 3D: un botón sobre la foto; "Ver en mi pared" solo aparece dentro del 3D
     var tools = '';
-    if (o.modelo && hasWebGL()) tools += '<button class="pill p" type="button" data-act="3d" aria-label="Ver la pieza en 3D"><span>3D</span></button>';
+    if (o.modelo && hasWebGL()) tools += '<button class="ico3d" type="button" data-act="3d" aria-label="Ver la pieza en 3D">' + GIRO + '</button>';
     if (o.modelo && o.usdz && isIOSQuickLook) {
       tools += '<a class="pill ar" hidden rel="ar" href="' + o.usdz + '?v=2#allowsContentScaling=0"><img src="firma.svg" alt="">Ver en mi pared</a>';
     } else if (o.modelo && isAndroid) {
@@ -371,7 +371,8 @@
     photos.hidden = on;
     if (ar) ar.hidden = !on;
     extra.forEach(function (x) { x.style.visibility = on ? 'hidden' : ''; });
-    btn.innerHTML = on ? '<span>Fotos</span>' : '<span>3D</span>';
+    btn.innerHTML = on ? FOTO : GIRO;
+    btn.classList.toggle('on', on);
     btn.setAttribute('aria-label', on ? 'Volver a las fotos' : 'Ver la pieza en 3D');
     if (!on) { v.remove(); return; }
     v = el('<div class="viewer"><div class="loading">Cargando la pieza…</div></div>');
