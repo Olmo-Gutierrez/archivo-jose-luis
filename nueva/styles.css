@@ -86,7 +86,7 @@ img { -webkit-user-drag: none; }
   height: var(--app-h, 100svh); min-height: 460px; max-height: 1000px;
   padding-bottom: calc(14px + env(safe-area-inset-bottom));
 }
-.photos { position: relative; flex: 1 1 0; min-height: 180px; display: flex; flex-direction: column; }
+.photos { position: relative; flex: 1 1 0; min-height: 180px; display: flex; flex-direction: column; overflow: hidden; }
 .stage {
   flex: 1 1 0; min-height: 0;
   display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
@@ -97,7 +97,9 @@ img { -webkit-user-drag: none; }
   flex: none; width: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center;
   height: 100%; padding: 10px var(--side) 26px;
 }
-.slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; cursor: zoom-in; }
+.slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; transform-origin: 50% 50%; will-change: transform; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.stage.zoomed { overflow: hidden; touch-action: none; }
+.stage.zoomed img { cursor: grab; }
 .slide.pic img { box-shadow: 1px 3px 5px rgba(60, 40, 20, .24), 4px 10px 16px rgba(60, 40, 20, .16); }
 .ticks { display: flex; justify-content: center; gap: 6px; height: 8px; align-items: center; flex: none; }
 .tools { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 calc(var(--side) - 4px); }

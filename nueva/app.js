@@ -44,6 +44,7 @@
   var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>';
   var GIRO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
   var FOTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.4"/></svg>';
+  var LUPA_MENOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/></svg>';
   var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>';
 
   // Alto real de la pantalla (en iPhone 100vh incluye las barras de Safari)
@@ -196,38 +197,139 @@
       tk.forEach(function (t, j) { t.classList.toggle('on', j === i); });
       upgrade(i); upgrade(i + 1);
     }, { passive: true });
-    var fotosLB = o.fotos.map(function (f) { return { m: f.m, l: f.l }; });
-    // pellizcar sobre la foto: se abre el visor y el mismo gesto sigue ampliando
-    // (si no, Safari amplía la página entera)
-    var tp = null;
-    stage.addEventListener('touchstart', function (e) {
-      if (e.touches.length >= 2 && !tp) {
-        e.preventDefault();
-        openLightbox(fotosLB, current());
-        tp = pinchStart(e.touches);
+    // ---- zoom dentro de la propia ficha (sin abrir otra pantalla) ----
+    // dos dedos: ampliar; un dedo con zoom: mover; doble toque o lupa: ampliar / volver
+    var Zi = { s: 1, x: 0, y: 0 }, zImg = null, zg = null, tapT = 0, tapX = 0, tapY = 0;
+    var lupaBtn = node.querySelector('.ampliar');
+    function zApply(anim) {
+      if (!zImg) return;
+      zImg.style.transition = anim ? 'transform .28s cubic-bezier(.2,.7,.3,1)' : 'none';
+      zImg.style.transform = Zi.s === 1 && !Zi.x && !Zi.y ? '' : 'translate3d(' + Zi.x + 'px,' + Zi.y + 'px,0) scale(' + Zi.s + ')';
+      var z = Zi.s > 1.02;
+      stage.classList.toggle('zoomed', z);
+      if (Zi.s > 1.4 && !zImg.dataset.big) {   // al ampliar, la foto a máxima resolución
+        var im = zImg, f = o.fotos[+im.dataset.i], hi = new Image();
+        im.dataset.big = 1; im.dataset.up = 1;
+        hi.onload = function () { im.src = f.l; };
+        hi.src = f.l;
       }
+      lupaBtn.innerHTML = z ? LUPA_MENOS : LUPA;
+      lupaBtn.setAttribute('aria-label', z ? 'Volver al tamaño normal' : 'Ampliar foto');
+    }
+    function zClamp() {
+      var sl = zImg.parentNode;
+      var mx = Math.max(0, (zImg.offsetWidth * Zi.s - sl.clientWidth) / 2);
+      var my = Math.max(0, (zImg.offsetHeight * Zi.s - sl.clientHeight) / 2);
+      Zi.x = Math.max(-mx, Math.min(mx, Zi.x)); Zi.y = Math.max(-my, Math.min(my, Zi.y));
+    }
+    function zBase() {   // centro de la foto sin mover
+      var r = zImg.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - Zi.x, y: r.top + r.height / 2 - Zi.y };
+    }
+    function zTo(sc, cx, cy, anim) {   // ampliar dejando quieto el punto de pantalla (cx, cy)
+      sc = Math.max(1, Math.min(5, sc));
+      var b = zBase(), px = cx - b.x, py = cy - b.y, k = sc / Zi.s;
+      Zi.x = px - (px - Zi.x) * k; Zi.y = py - (py - Zi.y) * k; Zi.s = sc;
+      zClamp(); zApply(anim);
+    }
+    function zReset(anim) { Zi.s = 1; Zi.x = 0; Zi.y = 0; zApply(anim); }
+    function zTarget() {
+      var img = imgs[current()];
+      if (img !== zImg) { if (zImg) { zReset(false); } zImg = img; Zi = { s: 1, x: 0, y: 0 }; }
+      upgrade(current());
+      return img;
+    }
+    function two(t) {
+      return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2,
+               d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1 };
+    }
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length >= 2) {
+        e.preventDefault();
+        zTarget();
+        var m = two(e.touches), b = zBase();
+        zg = { pinch: true, d0: m.d, s0: Zi.s, px: (m.x - b.x - Zi.x) / Zi.s, py: (m.y - b.y - Zi.y) / Zi.s, bx: b.x, by: b.y };
+      } else if (Zi.s > 1.02) {
+        var t = e.touches[0];
+        zg = { pinch: false, x0: t.clientX, y0: t.clientY, tx: Zi.x, ty: Zi.y, moved: false };
+      } else zg = { pinch: false, x0: e.touches[0].clientX, y0: e.touches[0].clientY, free: true };
     }, { passive: false });
     stage.addEventListener('touchmove', function (e) {
-      if (!tp) return;
-      e.preventDefault();
-      if (e.touches.length >= 2) pinchMove(tp, e.touches);
+      if (!zg) return;
+      if (zg.pinch && e.touches.length >= 2) {
+        e.preventDefault();
+        var m = two(e.touches);
+        Zi.s = Math.max(.9, Math.min(5.5, zg.s0 * m.d / zg.d0));
+        Zi.x = m.x - zg.bx - zg.px * Zi.s; Zi.y = m.y - zg.by - zg.py * Zi.s;
+        zApply(false);
+      } else if (!zg.pinch && !zg.free) {
+        e.preventDefault();
+        var t = e.touches[0];
+        zg.moved = zg.moved || Math.hypot(t.clientX - zg.x0, t.clientY - zg.y0) > 8;
+        Zi.x = zg.tx + t.clientX - zg.x0; Zi.y = zg.ty + t.clientY - zg.y0;
+        zClamp(); zApply(false);
+      } else if (zg.free && Math.hypot(e.touches[0].clientX - zg.x0, e.touches[0].clientY - zg.y0) > 8) zg.moved = true;
     }, { passive: false });
-    ['touchend', 'touchcancel'].forEach(function (t) {
-      stage.addEventListener(t, function (e) { if (tp && e.touches.length < 2) { tp = null; pinchEnd(); } });
-    });
+    function zEnd(e) {
+      if (!zg) return;
+      if (zg.pinch) {
+        if (e.touches.length === 1 && Zi.s > 1.02) {   // queda un dedo: seguir moviendo
+          var t = e.touches[0];
+          zg = { pinch: false, x0: t.clientX, y0: t.clientY, tx: Zi.x, ty: Zi.y, moved: true };
+          return;
+        }
+        zg = null;
+        if (Zi.s < 1.08) zReset(true); else { zClamp(); zApply(true); }
+        return;
+      }
+      var was = zg; zg = null;
+      if (was.moved || e.touches.length) return;
+      // doble toque
+      var ct = e.changedTouches[0], now = Date.now();
+      if (now - tapT < 330 && Math.hypot(ct.clientX - tapX, ct.clientY - tapY) < 40) {
+        e.preventDefault();
+        zTarget();
+        if (Zi.s > 1.02) zReset(true); else zTo(2.5, ct.clientX, ct.clientY, true);
+        tapT = 0;
+      } else { tapT = now; tapX = ct.clientX; tapY = ct.clientY; }
+    }
+    stage.addEventListener('touchend', zEnd);
+    stage.addEventListener('touchcancel', zEnd);
     ['gesturestart', 'gesturechange'].forEach(function (t) {
       stage.addEventListener(t, function (e) { e.preventDefault(); });
     });
+    // con ratón: doble clic y rueda; arrastrar para mover
+    stage.addEventListener('dblclick', function (e) {
+      zTarget();
+      if (Zi.s > 1.02) zReset(true); else zTo(2.5, e.clientX, e.clientY, true);
+    });
+    stage.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && Zi.s <= 1.02 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault(); zTarget();
+      zTo(Zi.s * Math.exp(-e.deltaY * .0025), e.clientX, e.clientY, false);
+      if (Zi.s < 1.02) zReset(false);
+    }, { passive: false });
+    var md = null;
+    stage.addEventListener('mousedown', function (e) { if (Zi.s > 1.02) { md = { x: e.clientX, y: e.clientY, tx: Zi.x, ty: Zi.y }; e.preventDefault(); } });
+    window.addEventListener('mousemove', function (e) {
+      if (!md || !zImg) return;
+      Zi.x = md.tx + e.clientX - md.x; Zi.y = md.ty + e.clientY - md.y; zClamp(); zApply(false);
+    });
+    window.addEventListener('mouseup', function () { md = null; });
     node.addEventListener('click', function (e) {
       var t = e.target.closest('[data-i], [data-lam], [data-act]');
       if (!t) return;
-      if (t.dataset.i) return openLightbox(fotosLB, parseInt(t.dataset.i, 10));
       if (t.dataset.lam) {
         var ls = o.laminas.map(function (l) { return { m: l, l: l }; });
         return openLightbox(ls, o.laminas.indexOf(t.dataset.lam));
       }
       var act = t.dataset.act;
-      if (act === 'zoom') return openLightbox(fotosLB, current());
+      if (act === 'zoom') {
+        zTarget();
+        var r = stage.getBoundingClientRect();
+        if (Zi.s > 1.02) zReset(true); else zTo(2.5, r.left + r.width / 2, r.top + r.height / 2, true);
+        return;
+      }
       if (act === 'back') {
         if (lastRoute && lastRoute !== location.hash) history.back();
         else location.hash = '#/c/' + c.id;
