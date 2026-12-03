@@ -42,7 +42,8 @@
   var isAndroid = /android/i.test(navigator.userAgent);
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>';
   var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>';
-  var GIRO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5A8 8 0 0 1 19 8M19.5 14.5A8 8 0 0 1 5 16M19 3.5V8h-4.5M5 20.5V16h4.5"/></svg>';
+  var GIRO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
+  var FOTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.4"/></svg>';
   var LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>';
 
   // Alto real de la pantalla (en iPhone 100vh incluye las barras de Safari)
@@ -159,8 +160,7 @@
 
     var pn = '<nav class="pn">' +
       (prev ? '<a class="prev" href="#/o/' + prev + '">' + mini(DATA.obras[prev]) + '<span>Anterior</span></a>' : '<span></span>') +
-      '<button class="share" type="button" data-act="share" aria-label="Enviar">' + SHARE + '</button>' +
-      (next ? '<a class="next" href="#/o/' + next + '">' + mini(DATA.obras[next]) + '<span>Siguiente</span></a>' : '<span></span>') +
+      (next ? '<a class="next" href="#/o/' + next + '"><span>Siguiente</span>' + mini(DATA.obras[next]) + '</a>' : '<span></span>') +
       '</nav>';
 
     var html = '<div class="view"><div class="top">' +
@@ -248,7 +248,7 @@
     photos.hidden = on;
     if (ar) ar.hidden = !on;
     extra.forEach(function (x) { x.style.visibility = on ? 'hidden' : ''; });
-    btn.querySelector('span').textContent = on ? 'Ver fotos' : 'Girar en 3D';
+    btn.innerHTML = on ? FOTO + '<span>Ver fotos</span>' : GIRO + '<span>Girar en 3D</span>';
     if (!on) { v.remove(); return; }
     v = el('<div class="viewer"><div class="loading">Cargando la pieza…</div></div>');
     photos.parentNode.insertBefore(v, photos);

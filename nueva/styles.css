@@ -153,7 +153,7 @@ img { -webkit-user-drag: none; }
 .lams button img { width: 76px; display: block; box-shadow: 0 2px 6px rgba(60, 40, 20, .25); transform: rotate(1.5deg); }
 .lams button:nth-child(2n) img { transform: rotate(-1.5deg); }
 
-.pn { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 14px var(--side) 0; }
+.pn { flex: none; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; margin: 14px var(--side) 0; }
 .pn a { display: flex; align-items: center; gap: 9px; font-size: 15px; color: var(--soft); min-height: 56px; }
 .pn a.next { justify-content: flex-end; text-align: right; }
 .pn .it { width: 52px; height: 52px; }
