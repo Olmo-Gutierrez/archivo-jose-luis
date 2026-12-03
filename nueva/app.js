@@ -392,7 +392,7 @@
       // se gira libremente hasta 50°; si se fuerza hacia los lados cede hasta 65°
       // y al soltar vuelve a 50° como un muelle (más allá la pieza se ve hueca)
       var TH = hueca ? 65 : 1000, TS = hueca ? 50 : 1000;
-      var PH = hueca ? [40, 100] : [20, 112], PS = PH;
+      var PH = hueca ? [40, 100] : [5, 175], PS = PH;  // las figuras se pueden ver también desde abajo
       mv.setAttribute('camera-orbit', '0deg 82deg 118%');
       mv.setAttribute('min-camera-orbit', (hueca ? -TH + 'deg' : 'auto') + ' ' + PH[0] + 'deg auto');
       mv.setAttribute('max-camera-orbit', (hueca ? TH + 'deg' : 'auto') + ' ' + PH[1] + 'deg auto');
