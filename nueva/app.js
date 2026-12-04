@@ -95,7 +95,7 @@
 
   // ---------- vistas ----------
   function viewHome() {
-    var html = '<div class="view"><header class="firma"><img src="firma.svg?v=3" alt="José Luis Gutiérrez" width="180" height="85"></header>';
+    var html = '<div class="view"><header class="firma"><img src="firma.svg?v=4" alt="José Luis Gutiérrez" width="180" height="85"></header>';
     DATA.colecciones.forEach(function (c, i) {
       if (!c.obras.length) return;
       // en el carrusel van primero las obras con fotos nuevas en color
