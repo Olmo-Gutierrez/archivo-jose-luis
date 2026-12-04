@@ -143,7 +143,7 @@
     var tools = '';
     if (o.modelo && hasWebGL()) tools += '<button class="ico3d" type="button" data-act="3d" aria-label="Ver la pieza en 3D">' + GIRO + '</button>';
     if (o.modelo && o.usdz && isIOSQuickLook) {
-      tools += '<a class="pill ar" hidden rel="ar" href="' + o.usdz + '?v=3#allowsContentScaling=0"><img src="firma.svg" alt="">Ver en mi pared</a>';
+      tools += '<a class="pill ar" hidden rel="ar" href="' + o.usdz + '?v=4#allowsContentScaling=0"><img src="firma.svg" alt="">Ver en mi pared</a>';
     } else if (o.modelo && isAndroid) {
       var glb = new URL(o.ar || o.modelo, location.href).href;
       tools += '<a class="pill ar" hidden href="intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(glb) +
