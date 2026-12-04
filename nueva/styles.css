@@ -72,6 +72,7 @@ img { -webkit-user-drag: none; }
 .back svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .ctitle { font: 400 32px/1.1 var(--display); margin: 10px var(--side) 4px; }
 .count { font: 13px var(--type); color: var(--soft); margin: 0 var(--side); }
+.nota { margin: 2px var(--side) 10px; font-style: italic; color: var(--soft); }
 .grid {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px;
   padding: 18px 10px 10px; align-items: center; justify-items: center;

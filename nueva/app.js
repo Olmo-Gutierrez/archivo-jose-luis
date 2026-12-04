@@ -118,7 +118,8 @@
     var c = col(id);
     if (!c) return null;
     var html = '<div class="view"><nav class="bar"><a class="back" href="#/" aria-label="Volver al inicio">' + ARROW + '</a></nav>' +
-      '<h1 class="ctitle">' + esc(c.nombre) + '</h1><div class="count">' + c.obras.length + ' obras</div><div class="grid">';
+      '<h1 class="ctitle">' + esc(c.nombre) + '</h1>' + (c.nota ? '<p class="nota">' + esc(c.nota) + '</p>' : '') +
+      '<div class="count">' + c.obras.length + ' obras</div><div class="grid">';
     c.obras.forEach(function (n) { html += piece(DATA.obras[n], 7600, 132, 125); });
     html += '</div></div>';
     return el(html);
